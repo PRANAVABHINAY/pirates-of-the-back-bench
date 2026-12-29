@@ -1,7 +1,7 @@
-import {THREE,clamp,rnd,pick,photos,makeChar,makeVehicle,makeCat,animChar,legPiece,Batch,sky,lights,sign,Particles,disposeScene,mesh} from './core.js';
-import {HEROES,CREW,CAST,MISSIONS,STORIES,RULES} from './data.js';
-import {Race} from './drive.js';import {Shooter} from './shoot.js';import {Fly} from './fly.js';
-import {initAudio,toggleMute,muted,setMusic,sfx,blip,duck,engine} from './audio.js';
+import {THREE,clamp,rnd,pick,photos,makeChar,makeVehicle,makeCat,animChar,legPiece,Batch,sky,lights,sign,Particles,disposeScene,mesh} from './core.js?v=3';
+import {HEROES,CREW,CAST,MISSIONS,STORIES,RULES} from './data.js?v=3';
+import {Race} from './drive.js?v=3';import {Shooter} from './shoot.js?v=3';import {Fly} from './fly.js?v=3';
+import {initAudio,toggleMute,muted,setMusic,sfx,blip,duck,engine} from './audio.js?v=3';
 const $=i=>document.getElementById(i),KEY='backbench1',DEF=Object.fromEntries(Object.entries(HEROES).map(([k,h])=>[k,h.name]));
 let save={hero:'proxy',stars:{},paws:{},names:{},photos:{},ending:null,sens:1};try{Object.assign(save,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save));return true;}catch(e){return false;}};

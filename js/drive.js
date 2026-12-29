@@ -1,7 +1,7 @@
 // Racing engine: Hostel Road GP and Leg Piece Express.
-import {THREE,clamp,lerp,rnd,pick,angDiff,rng,Batch,sign,sky,lights,canvasTex,makeChar,makeVehicle,makeCat,animChar,mesh,basic,legPiece,Particles,foodMesh,disposeScene} from './core.js';
-import {HEROES,CAST,SIGNS,FULL,CREW} from './data.js';
-import {sfx,engine} from './audio.js';
+import {THREE,clamp,lerp,rnd,pick,angDiff,rng,Batch,sign,sky,lights,canvasTex,makeChar,makeVehicle,makeCat,animChar,mesh,basic,legPiece,Particles,foodMesh,disposeScene} from './core.js?v=3';
+import {HEROES,CAST,SIGNS,FULL,CREW} from './data.js?v=3';
+import {sfx,engine} from './audio.js?v=3';
 const V=THREE.Vector3;
 const TRACKS={
   gp:{W:8,laps:3,pts:[[0,0,-150],[70,0,-160],[125,0,-120],[118,0,-50],[60,0,-22],[55,0,30],[115,3,60],[130,9,115],[80,9,155],[10,4,140],[-30,0,95],[-22,0,40],[-70,0,10],[-130,0,30],[-160,0,-25],[-135,0,-90],[-70,0,-118]]},

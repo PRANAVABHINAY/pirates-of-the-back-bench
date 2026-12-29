@@ -56,3 +56,8 @@ label{display:block;font-weight:700;margin:10px 0 4px}input{font:inherit;width:1
 @media(max-width:700px){#title{background:none;padding:0}.hero{justify-content:flex-end;padding-bottom:44px;background:linear-gradient(transparent 20%,#2a0f2ee6 62%)}}
 #title h1{font-size:clamp(50px,min(8.6vw,13.5vh),112px)}#tPw{opacity:.5}#tPw.full{opacity:1;box-shadow:0 0 0 5px var(--w),0 0 26px 8px var(--t)}
 @media(max-height:520px){#title h1{font-size:50px}#title nav{grid-template-columns:repeat(4,1fr);max-width:510px}}
+/* title stays on two lines and the guide peeks up from below so people see there is more */
+#title h1{font-size:clamp(46px,min(5.6vw,12vh),86px);white-space:nowrap}
+.hero{min-height:calc(100% - 74px)}#guide{padding-top:20px}#guide h2{scroll-margin-top:20px}
+@media(max-width:700px){#title h1{font-size:clamp(46px,14.2vw,80px)}}
+@media(max-height:520px){#title h1{font-size:42px}.hero{min-height:100%}}

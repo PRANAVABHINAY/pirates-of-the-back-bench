@@ -23,3 +23,7 @@ Crew names and photos added in the game stay in the player's browser and are not
 ## Credits
 
 [three.js](https://threejs.org) (MIT), and the Baloo 2 and Shrikhand fonts (SIL Open Font License).
+
+## Updating the live site
+
+Run `./release.sh N` with the next version number before you push, so browsers load the new files together.

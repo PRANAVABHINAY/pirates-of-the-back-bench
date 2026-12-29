@@ -1,7 +1,7 @@
 // Rocket flight engine: the finale. The bench stays near z=0 and the world flies past.
-import {THREE,clamp,lerp,rnd,pick,Batch,sky,lights,makeChar,makeCat,animChar,mesh,basic,legPiece,Particles,foodMesh,disposeScene} from './core.js';
-import {HEROES,CAST,CREW,FULL} from './data.js';
-import {sfx,engine} from './audio.js';
+import {THREE,clamp,lerp,rnd,pick,Batch,sky,lights,makeChar,makeCat,animChar,mesh,basic,legPiece,Particles,foodMesh,disposeScene} from './core.js?v=3';
+import {HEROES,CAST,CREW,FULL} from './data.js?v=3';
+import {sfx,engine} from './audio.js?v=3';
 const V=THREE.Vector3,C=c=>new THREE.Color(c);
 const SKY=[['#4a7fd0','#ff9e6b','#ffe08a','#f7b58a'],['#2a3f9a','#e8709a','#ffb98a','#d889a0'],['#080620','#2a1660','#8a3f9a','#2a1a58']];
 export class Fly{

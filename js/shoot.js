@@ -1,7 +1,7 @@
 // Third-person shooter engine: Buffet Heist, Lab Lockdown, Attendance War.
-import {THREE,clamp,lerp,rnd,pick,angDiff,rng,Batch,sign,sky,lights,canvasTex,makeChar,makeCat,animChar,mesh,basic,legPiece,Particles,foodMesh,disposeScene} from './core.js';
-import {HEROES,CAST,FULL} from './data.js';
-import {sfx} from './audio.js';
+import {THREE,clamp,lerp,rnd,pick,angDiff,rng,Batch,sign,sky,lights,canvasTex,makeChar,makeCat,animChar,mesh,basic,legPiece,Particles,foodMesh,disposeScene} from './core.js?v=3';
+import {HEROES,CAST,FULL} from './data.js?v=3';
+import {sfx} from './audio.js?v=3';
 const V=THREE.Vector3;
 const ICONS=['auto','cow','dosa','leg','cone'];
 function icon(g,k,x,y,s){g.save();g.translate(x,y);g.scale(s/100,s/100);const R=(c,a,b,w,h,r=6)=>{g.fillStyle=c;g.beginPath();g.roundRect(a,b,w,h,r);g.fill();},E=(c,a,b,rx,ry=rx)=>{g.fillStyle=c;g.beginPath();g.ellipse(a,b,rx,ry,0,0,7);g.fill();};
