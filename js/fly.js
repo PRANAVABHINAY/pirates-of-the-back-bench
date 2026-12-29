@@ -1,7 +1,7 @@
 // Rocket flight engine: the finale. The bench stays near z=0 and the world flies past.
-import {THREE,clamp,lerp,rnd,pick,Batch,sky,lights,makeChar,makeCat,animChar,mesh,basic,legPiece,Particles,foodMesh,disposeScene} from './core.js?v=3';
-import {HEROES,CAST,CREW,FULL} from './data.js?v=3';
-import {sfx,engine} from './audio.js?v=3';
+import {THREE,clamp,lerp,rnd,pick,Batch,sky,lights,makeChar,makeCat,animChar,mesh,basic,legPiece,Particles,foodMesh,disposeScene} from './core.js?v=4';
+import {HEROES,CAST,CREW,FULL} from './data.js?v=4';
+import {sfx,engine} from './audio.js?v=4';
 const V=THREE.Vector3,C=c=>new THREE.Color(c);
 const SKY=[['#4a7fd0','#ff9e6b','#ffe08a','#f7b58a'],['#2a3f9a','#e8709a','#ffb98a','#d889a0'],['#080620','#2a1660','#8a3f9a','#2a1a58']];
 export class Fly{
@@ -50,7 +50,7 @@ export class Fly{
     const L=[...this.obs.filter(o=>o.hp>0&&o.z>4&&o.z<130)];if(this.boss&&go){const b=this.boss;b.arm.forEach((h,i)=>{if(h>0)L.push(this.armP(i));});if(b.arm.every(h=>h<=0))L.push({x:b.x,y:b.y+5,z:b.z-2});}
     for(const o of L){const v=new V(o.x,o.y,o.z).sub(c.position),a=v.angleTo(ndc)-(o.r||1.8)*.5/v.length();if(a<bs){bs=a;best=o;}}
     if(best){const tt=Math.hypot(best.x-p.x,best.y-p.y,best.z)/95;aim=new V(best.x,best.y,best.z-(best.k&&!best.st?46*tt*.8:0));}this.ui.aim(!!best,p.ax,p.ay);
-    if(go){const from=new V(p.x,p.y+.9,1.4);if(inp.fire&&p.fT<=0){const G=H.gun;p.fT=Math.max(.11,G.rate*.62)/(p.rush>0?2:1);this.shot({from,to:aim,mine:1,food:G.food,color:G.color,size:.3,speed:95,dmg:p.fT*(p.rush>0?2:1)*72});sfx('shot');}
+    if(go){const from=new V(p.x,p.y+.9,1.4);if(inp.fire&&p.fT<=0){const G=H.gun;const cd=Math.max(.11,G.rate*.62)/(p.rush>0?2:1);p.fT=Math.max(p.fT,-dt)+cd;this.shot({from,to:aim,mine:1,food:G.food,color:G.color,size:.3,speed:95,dmg:cd*(p.rush>0?2:1)*72});sfx('shot');}
       if(inp.rocket){inp.rocket=0;if(p.rockets>0){p.rockets--;this.shot({from,to:aim,mine:1,rocket:1,speed:62,dmg:70,tg:best});sfx('boost');}else sfx('bad');}
       if(inp.power){inp.power=0;if(p.pow>=100){p.pow=0;sfx('power');this.ui.bark('H','power');const k=this.key;if(k==='proxy')p.ghost=5;if(k==='jaya'){this.dmg=Math.max(0,this.dmg-35);this.ui.hp(1-this.dmg/100);p.shield=9;}if(k==='baba')this.nap=6;if(k==='kavya')p.rush=7;if(k==='bisi'){sfx('meow');this.obs.forEach(o=>{if(o.hp>0)this.hitO(o,99);});if(this.boss)this.hitB(this.boss.arm[0]>0?0:this.boss.arm[1]>0?1:2,80);}}else sfx('bad');}
       this.flow(ed);}

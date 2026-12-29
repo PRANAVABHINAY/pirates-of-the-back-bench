@@ -79,7 +79,7 @@ export const MISSIONS = [
  { id:'gp', name:'Hostel Road GP', kind:'race', boss:'torque', bpm:138, tag:'Three laps, six racers, one set of brakes',
    goal:'Finish ahead of Professor Torque.',
    intro:[
-    ['narr','10:30 p.m. Hostel Road. The illegal race that everyone, including security, has bets on.'],
+    ['narr','10:30 p.m. Hostel Road. The illegal race that everyone, including security, pretends not to know about.'],
     ['torque','Behold! Zero to sixty in one semester! And look at my gear lever.'],
     ['proxy','That is golden. That is crispy. THAT IS THE LEG PIECE!'],
     ['torque','It has perfect weight distribution! Beat me in three laps and it is yours. Lose, and you do my lab records. In pencil.'],

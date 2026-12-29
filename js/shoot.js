@@ -1,7 +1,7 @@
 // Third-person shooter engine: Buffet Heist, Lab Lockdown, Attendance War.
-import {THREE,clamp,lerp,rnd,pick,angDiff,rng,Batch,sign,sky,lights,canvasTex,makeChar,makeCat,animChar,mesh,basic,legPiece,Particles,foodMesh,disposeScene} from './core.js?v=3';
-import {HEROES,CAST,FULL} from './data.js?v=3';
-import {sfx} from './audio.js?v=3';
+import {THREE,clamp,lerp,rnd,pick,angDiff,rng,Batch,sign,sky,lights,canvasTex,makeChar,makeCat,animChar,mesh,basic,legPiece,Particles,foodMesh,disposeScene} from './core.js?v=4';
+import {HEROES,CAST,FULL} from './data.js?v=4';
+import {sfx} from './audio.js?v=4';
 const V=THREE.Vector3;
 const ICONS=['auto','cow','dosa','leg','cone'];
 function icon(g,k,x,y,s){g.save();g.translate(x,y);g.scale(s/100,s/100);const R=(c,a,b,w,h,r=6)=>{g.fillStyle=c;g.beginPath();g.roundRect(a,b,w,h,r);g.fill();},E=(c,a,b,rx,ry=rx)=>{g.fillStyle=c;g.beginPath();g.ellipse(a,b,rx,ry,0,0,7);g.fill();};
@@ -130,12 +130,12 @@ export class Shooter{
     const mx=go&&!this.hack?inp.mx:0,mz=go&&!this.hack?inp.mz:0,ln=Math.max(1,Math.hypot(mx,mz)),sp=(6.4+H.stats.speed*.16)*rush*(p.dash>0?2.7:1);const fx=Math.sin(p.yaw),fz=Math.cos(p.yaw),wx=(fx*mz-fz*mx)/ln*sp,wz=(fz*mz+fx*mx)/ln*sp,k=1-Math.exp(-dt*13);p.vx=lerp(p.vx,wx,k);p.vz=lerp(p.vz,wz,k);
     if(inp.dash){inp.dash=0;if(p.dcd<=0&&go){p.dash=.2;p.dcd=.9;p.inv=.3;sfx('jump');if(!mx&&!mz){p.vx=fx*16;p.vz=fz*16;}}}
     p.dash-=dt;p.dcd-=dt;p.inv-=dt;p.fT-=dt;p.rush-=dt;p.shield=Math.max(0,p.shield-dt);this.nap=Math.max(0,this.nap-dt);p.pow=Math.min(100,p.pow+dt*1.8);
-    p.x+=p.vx*dt;p.z+=p.vz*dt;this.slide(p,.45);const gy=this.ground(p.x,p.z,p.y);if(inp.jump&&p.y<=gy+.02&&go){p.vy=9.6;p.y+=.03;sfx('jump');}inp.jump=0;p.vy-=25*dt;p.y+=p.vy*dt;if(p.y<=gy){p.y=gy;p.vy=0;}
+    p.x+=p.vx*dt;p.z+=p.vz*dt;this.slide(p,.45);const gy=this.ground(p.x,p.z,p.y);if(inp.jump&&p.y<=gy+.02&&go){p.vy=9.6;p.y+=.03;sfx('jump');}inp.jump=0;p.vy-=25*dt;p.y+=p.vy*dt+12.5*dt*dt;if(p.y<=gy){p.y=gy;p.vy=0;}
     const s=Math.hypot(p.vx,p.vz);this.m.position.set(p.x,p.y,p.z);const mv=s>1&&!(inp.fire||p.fT>-.6);this.m.rotation.y+=angDiff(mv?Math.atan2(p.vx,p.vz):p.yaw,this.m.rotation.y)*Math.min(1,dt*14);
     animChar(this.m,this.t,s,{aim:mv?null:p.pitch,air:p.y>gy+.1});this.m.visible=!(p.inv>0&&p.dash<=0&&Math.floor(this.t*22)%2);
     this.camera(dt);const aim=this.aimPoint();this.ui.aim(!!this.aimed);
     if(go&&!this.hack){const from=new V(p.x-fz*.42+fx*.8,p.y+1.35,p.z+fx*.42+fz*.8);
-      if(inp.fire&&p.fT<=0){const g=H.gun;p.fT=g.rate/(p.rush>0?2:1);for(let i=0;i<g.n;i++)this.shoot(from,aim,{...g,mine:1});sfx('shot');this.fx.add(from.x,from.y,from.z,fx*3,1,fz*3,g.color,.3,.15);this.shake=Math.max(this.shake,.05);}
+      if(inp.fire&&p.fT<=0){const g=H.gun;p.fT=Math.max(p.fT,-dt)+g.rate/(p.rush>0?2:1);for(let i=0;i<g.n;i++)this.shoot(from,aim,{...g,mine:1});sfx('shot');this.fx.add(from.x,from.y,from.z,fx*3,1,fz*3,g.color,.3,.15);this.shake=Math.max(this.shake,.05);}
       if(inp.rocket){inp.rocket=0;if(p.rockets>0){p.rockets--;this.shoot(from,aim,{rocket:1,mine:1,speed:30,dmg:75,splash:5.5,life:3,tg:this.aimed&&this.en.find(e=>!e.out&&Math.hypot(e.x-this.aimed.x,e.z-this.aimed.z)<.5)});sfx('boost');this.shake=.25;}else sfx('bad');}
       if(inp.power){inp.power=0;if(p.pow>=100)this.power();else sfx('bad');}}
     const ed=dt*(this.nap>0?.22:1);

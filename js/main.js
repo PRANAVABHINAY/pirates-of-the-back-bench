@@ -1,13 +1,16 @@
-import {THREE,clamp,rnd,pick,photos,makeChar,makeVehicle,makeCat,animChar,legPiece,Batch,sky,lights,sign,Particles,disposeScene,mesh} from './core.js?v=3';
-import {HEROES,CREW,CAST,MISSIONS,STORIES,RULES} from './data.js?v=3';
-import {Race} from './drive.js?v=3';import {Shooter} from './shoot.js?v=3';import {Fly} from './fly.js?v=3';
-import {initAudio,toggleMute,muted,setMusic,sfx,blip,duck,engine} from './audio.js?v=3';
+import {THREE,clamp,rnd,pick,photos,makeChar,makeVehicle,makeCat,animChar,legPiece,Batch,sky,lights,sign,Particles,disposeScene,mesh} from './core.js?v=4';
+import {HEROES,CREW,CAST,MISSIONS,STORIES,RULES} from './data.js?v=4';
+import {Race} from './drive.js?v=4';import {Shooter} from './shoot.js?v=4';import {Fly} from './fly.js?v=4';
+import {initAudio,toggleMute,muted,setMusic,sfx,blip,duck,engine} from './audio.js?v=4';
 const $=i=>document.getElementById(i),KEY='backbench1',DEF=Object.fromEntries(Object.entries(HEROES).map(([k,h])=>[k,h.name]));
 let save={hero:'proxy',stars:{},paws:{},names:{},photos:{},ending:null,sens:1};try{Object.assign(save,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save));return true;}catch(e){return false;}};
 for(const k in save.names)if(HEROES[k]&&save.names[k])HEROES[k].name=save.names[k];
 if(!HEROES[save.hero])save.hero='proxy';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+// The CrazyGames build (see build-crazygames.sh) has no photo or name editor.
+const CG=document.documentElement.dataset.build==='cg';
+if(CG){for(const k in HEROES)HEROES[k].name=DEF[k];save.photos={};save.names={};}
 const touch=matchMedia('(pointer:coarse)').matches;document.body.classList.toggle('touch',touch);
 // ---------- renderer ----------
 const R=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true,powerPreference:'high-performance'});R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.12;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -44,7 +47,7 @@ const ui={touch,
   aim(on,x,y){const e=$('cross');e.classList.toggle('on',on);if(x!==undefined){e.style.left=(x+1)*50+'%';e.style.top=(1-y)*50+'%';}},
   race(o){$('spd').hidden=false;$('spdn').textContent=Math.round(Math.abs(o.v)*3.1);this.gear(o);},shoot(o){this.gear(o);$('hp').classList.toggle('sh',!!o.shield);},
   gear(o){const a=o.ammo===undefined?'':o.ammo;if(this._am!==a){this._am=a;$('ammo').hidden=o.ammo===undefined;$('ammon').textContent=a;}if(this._r!==o.rockets){this._r=o.rockets;$('rkn').textContent=o.rockets;}const p=Math.floor(o.pow);if(this._p!==p){this._p=p;$('pw').style.setProperty('--p',p+'%');$('pw').classList.toggle('full',p>=100);$('tPw').classList.toggle('full',p>=100);}},
-  prompt(t){$('prompt').hidden=!t;if(t)$('prompt').textContent=touch?'Tap HACK':t;$('tUse').hidden=!t;},
+  prompt(t){$('prompt').hidden=!t;if(t)$('prompt').textContent=touch?'Tap HACK':t.replace('E',key('E'));$('tUse').hidden=!t;},
   hack(h){$('hack').hidden=!h;if(h){$('hackr').innerHTML=h.s.map((c,i)=>`<i class="${i<h.n?'ok':i===h.n?'cur':''}">${{U:'↑',D:'↓',L:'←',R:'→'}[c]}</i>`).join('');}},
   captcha(t){$('cap').hidden=!t;if(t)$('capt').textContent=t;},
   paw(){const id=cur.id;if(!save.paws[id]){save.paws[id]=1;store();}const n=Object.keys(save.paws).length;this.big(`PAW PRINT ${n}/6`);if(n===6)setTimeout(()=>this.big('BISI UNLOCKED!'),1500);},
@@ -90,9 +93,12 @@ function advance(){if($('choices').children.length)return;if(typing){clearInterv
   const [k,t]=l,C=who(k),p=pics[k==='H'?save.hero:k];$('dh').hidden=false;$('dp').hidden=!p;if(p)$('dp').src=p;$('dlg').dataset.w=k;$('dn').textContent=C.name;$('dlg').style.setProperty('--c',C.color);const T=t;let n=0;$('dt').textContent='';const pitch=k==='cat'?700:k==='narr'?0:140+(k.charCodeAt(0)*37%230);if(k==='cat')sfx('meow');if(/PHWEE/.test(t))sfx('whistle');typing={t:T,i:setInterval(()=>{n+=2;$('dt').textContent=T.slice(0,n);if(pitch&&n%6===0)blip(pitch);if(n>=T.length){clearInterval(typing.i);typing=null;}},24)};}
 const HELP={race:[['W A S D / arrows','Drive'],['Shift + steer','Drift, release for boost'],['Space','Throw food'],['E or R','Diwali rocket'],['Q','Power']],shoot:[['W A S D','Move'],['Mouse or arrow keys','Look'],['Click or F','Fire'],['R or right click','Diwali rocket'],['Space / Shift','Jump / dash'],['Q','Power'],['E','Hack']],fly:[['W A S D','Fly the bench'],['Mouse or arrow keys','Aim'],['Click or F','Fire'],['R or right click','Diwali rocket'],['Space','Barrel roll'],['Q','Power']]};
 const THELP={race:[['Left stick','Steer (gas is automatic)'],['Drift','Hold while steering'],['Food / Rocket','Shoot'],['Power','Tap when it glows']],shoot:[['Left stick','Move'],['Drag the screen','Look'],['Food / Rocket','Shoot, aim helps you'],['Jump','Hop over rings and lasers'],['Power','Tap when it glows']],fly:[['Left stick','Fly the bench'],['Drag the screen','Aim'],['Food / Rocket','Shoot'],['Jump','Barrel roll'],['Power','Tap when it glows']]};
-const helpHTML=k=>(touch?THELP:HELP)[k].map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('');
+// Keys are read by position, so show the letters printed on this keyboard (ZQSD on AZERTY).
+let layout=null;const key=c=>(layout?.get('Key'+c)||c).toUpperCase();
+const keys=t=>t.replace(/\b[A-Z]\b/g,key);
+const helpHTML=k=>(touch?THELP:HELP)[k].map(r=>`<div><dt>${touch?r[0]:keys(r[0])}</dt><dd>${r[1]}</dd></div>`).join('');
 function play(){show('ready');$('rt').textContent=cur.name;$('rg').textContent=cur.goal;$('rh').innerHTML=helpHTML(cur.kind);const h=HEROES[save.hero];$('rp').textContent=`${h.power}: ${h.pdesc}`;$('go').focus({preventScroll:true});}
-function begin(){initAudio();for(const k in K)K[k]=0;mouse=0;inp.lx=inp.ly=0;inp.jump=inp.dash=inp.rocket=inp.power=inp.use=0;inp.seq=null;show('hud');paused=false;const h=HEROES[save.hero];$('hudp').src=pics[save.hero];$('hudn').textContent=h.name;$('pwn').textContent=h.power;$('spd').hidden=true;$('ammo').hidden=true;ui._am=ui._r=ui._p=ui._a=ui._b=null;$('cross').hidden=cur.kind==='race';$('cross').style.left=$('cross').style.top='50%';$('map').hidden=cur.kind==='fly';$('tJump').textContent=cur.kind==='race'?'Drift':cur.kind==='fly'?'Roll':'Jump';ui.hp(1);ui.captcha(null);ui.hack(null);ui.prompt(null);$('bk').hidden=true;if(perk)mode.perk(perk);mode.start();setMusic(cur.bpm);duck(false);lock();}
+function begin(){initAudio();for(const k in K)K[k]=0;mouse=0;inp.lx=inp.ly=0;inp.jump=inp.dash=inp.rocket=inp.power=inp.use=0;inp.seq=null;show('hud');paused=false;const h=HEROES[save.hero];$('hudp').src=pics[save.hero];$('hudn').textContent=h.name;$('pwn').textContent=h.power;$('pwk').textContent=key('Q');$('spd').hidden=true;$('ammo').hidden=true;ui._am=ui._r=ui._p=ui._a=ui._b=null;$('cross').hidden=cur.kind==='race';$('cross').style.left=$('cross').style.top='50%';$('map').hidden=cur.kind==='fly';$('tJump').textContent=cur.kind==='race'?'Drift':cur.kind==='fly'?'Roll':'Jump';ui.hp(1);ui.captcha(null);ui.hack(null);ui.prompt(null);$('bk').hidden=true;if(perk)mode.perk(perk);mode.start();setMusic(cur.bpm);duck(false);lock();}
 function pause(){if(screen!=='hud'||!mode||mode.state==='over')return;paused=true;engine(null);duck(true);show('pause');$('ph').innerHTML=helpHTML(cur.kind);$('resume').focus({preventScroll:true});}
 function resume(){paused=false;duck(false);for(const k in K)K[k]=0;show('hud');lock();}
 function finish(win,why,stars){if(!mode||screen!=='hud'&&screen!=='pause')return;paused=false;if(!win)fails[cur.id]=(fails[cur.id]||0)+1;if(win){delete fails[cur.id];save.stars[cur.id]=Math.max(save.stars[cur.id]||0,stars);store();}
@@ -107,14 +113,14 @@ const KIND={shoot:['Shooting','Missions 1, 3 and 4'],race:['Racing','Missions 2 
 function guide(){
   $('gs').innerHTML=MISSIONS.map(m=>`<li class="k-${m.id}"><em>${MISSIONS.indexOf(m)+1}</em><div><h3>${m.name}</h3><small>${STORIES[m.id][0]}</small><p>${STORIES[m.id][1]}</p></div></li>`).join('');
   $('gr').innerHTML=RULES.map(r=>`<li><b>${r[0]}</b> ${r[1]}</li>`).join('');
-  $('gct').textContent=touch?'These are the touch controls. Tap II to pause.':'P or Esc pauses and M turns the sound off. On a phone you get touch buttons instead.';
+  $('gct').textContent=touch?'These are the touch controls. Tap II to pause.':`P pauses and ${key('M')} turns the sound off. On a phone you get touch buttons instead.`.replace('P ',key('P')+' ');
   $('gc').innerHTML=Object.entries(KIND).map(([k,t])=>`<section><h3>${t[0]}</h3><small>${t[1]}</small><dl class="keys">${helpHTML(k)}</dl></section>`).join('');
   $('gp').innerHTML=Object.keys(HEROES).map(k=>{const h=HEROES[k],ok=unlocked(k);return`<section style="--c:${h.color}"><span class="pf"><img src="${pics[k]}" alt="" ${ok?'':'class="lock"'}></span><div><small>${ok?esc(h.name):'Secret pirate'}</small><h3>${h.power}</h3><p>${h.pdesc}</p><p><b>${h.weapon}:</b> ${h.wdesc}</p></div></section>`;}).join('');
 }
 // ---------- crew + map screens ----------
 let sel=save.hero;
 function crew(){show('crew');const ks=Object.keys(HEROES);$('cl').innerHTML=ks.map(k=>{const ok=unlocked(k);return`<button data-k="${k}" aria-pressed="${k===sel}" style="--c:${HEROES[k].color}" ${ok?'':'disabled'}><img src="${pics[k]}" alt="" ${ok?'':'class="lock"'}><span>${ok?esc(HEROES[k].name):'Find 6 paw prints'}</span></button>`;}).join('');for(const b of $('cl').children)b.onclick=()=>{sel=b.dataset.k;save.hero=sel;store();sfx('ok');crew();};
-  const h=HEROES[sel];$('cimg').src=pics[sel];$('cn').textContent=h.name;$('cr').textContent=h.role;$('cd').innerHTML=[['Drives',h.drive],['Weapon',`${h.weapon}. ${h.wdesc}.`],['Power',`${h.power}. ${h.pdesc}`]].map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('');$('cs').innerHTML=Object.entries(h.stats).map(([k,v])=>`<div><span>${k[0].toUpperCase()+k.slice(1)}</span><b><i style="width:${v*10}%"></i></b></div>`).join('');$('edit').hidden=sel==='bisi';$('crew').style.setProperty('--c',h.color);}
+  const h=HEROES[sel];$('cimg').src=pics[sel];$('cn').textContent=h.name;$('cr').textContent=h.role;$('cd').innerHTML=[['Drives',h.drive],['Weapon',`${h.weapon}. ${h.wdesc}.`],['Power',`${h.power}. ${h.pdesc}`]].map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('');$('cs').innerHTML=Object.entries(h.stats).map(([k,v])=>`<div><span>${k[0].toUpperCase()+k.slice(1)}</span><b><i style="width:${v*10}%"></i></b></div>`).join('');$('edit').hidden=CG||sel==='bisi';$('crew').style.setProperty('--c',h.color);}
 function missions(){show('miss');$('ml').innerHTML=MISSIONS.map((m,i)=>`<button data-i="${i}" class="k-${m.id}"><em>${i+1}</em><span><b>${m.name}</b><small>${m.tag}</small></span><i>${'★'.repeat(save.stars[m.id]||0)}<u>${'★'.repeat(3-(save.stars[m.id]||0))}</u></i><s>${save.paws[m.id]?'Paw found':'Paw hidden'}</s></button>`).join('');for(const b of $('ml').children)b.onclick=()=>open(MISSIONS[+b.dataset.i]);}
 // ---------- photo editor ----------
 let ed={im:null,z:1,x:0,y:0};
@@ -130,6 +136,7 @@ const on=(i,f)=>$(i).onclick=()=>{initAudio();sfx('ok');f();};
 for(const b of['startb','startb2'])on(b,()=>{setMusic(96);const n=MISSIONS.findIndex(m=>!save.stars[m.id]);open(MISSIONS[n<0?0:n]);});const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';on('howb',()=>$('guide').scrollIntoView({behavior:calm()}));on('topb',()=>$('title').scrollTo({top:0,behavior:calm()}));on('missb',missions);on('crewb',crew);on('cback',()=>{titleUI();show('title');});on('mback',()=>show('title'));on('cgo',missions);on('edit',editor);on('ecancel',crew);on('go',begin);on('resume',resume);on('restart',retry);on('quit',home);on('retry',retry);on('rmap',()=>{home();missions();});
 on('next',()=>{const n=MISSIONS[MISSIONS.indexOf(cur)+1];n?open(n):home();});on('skip',()=>{if(typing){clearInterval(typing.i);typing=null;}$('choices').innerHTML='';const f=after;after=null;f&&f();});$('story').addEventListener('click',e=>{if(!e.target.closest('button'))advance();});
 for(const b of document.querySelectorAll('.mute'))b.onclick=()=>{initAudio();toggleMute();muteLbl();};$('sens').value=save.sens;$('sens').oninput=e=>{save.sens=+e.target.value;store();};
+for(const n of['touchend','click'])addEventListener(n,()=>initAudio());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
 // ---------- loop ----------
 let last=0,acc=0,frames=0,mapT=0;const mg=$('map').getContext('2d');
@@ -139,5 +146,7 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.1,(t-last)/100
 window.__game={get mode(){return mode;},get screen(){return screen;},inp,K,open,begin,save,MISSIONS,finish,step};
 async function boot(){try{await Promise.race([Promise.all([document.fonts.load('60px Shrikhand'),document.fonts.load('700 20px "Baloo 2"')]),new Promise(r=>setTimeout(r,1800))]);}catch(e){}
   await Promise.all(Object.entries(save.photos||{}).map(([k,u])=>new Promise(r=>{const im=new Image();im.onload=()=>{photos[k]=im;r();};im.onerror=r;im.src=u;})));
+  try{layout=await navigator.keyboard?.getLayoutMap?.();}catch(e){}
+  if(CG)$('crewb').textContent='Crew';
   portraits();makeTitle();titleUI();show('title');requestAnimationFrame(frame);}
 boot().catch(e=>{console.error(e);$('loadt').textContent='This browser could not start 3D graphics. Try Chrome, Edge or Safari with hardware acceleration on.';});

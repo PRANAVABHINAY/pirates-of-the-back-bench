@@ -1,7 +1,7 @@
 // Racing engine: Hostel Road GP and Leg Piece Express.
-import {THREE,clamp,lerp,rnd,pick,angDiff,rng,Batch,sign,sky,lights,canvasTex,makeChar,makeVehicle,makeCat,animChar,mesh,basic,legPiece,Particles,foodMesh,disposeScene} from './core.js?v=3';
-import {HEROES,CAST,SIGNS,FULL,CREW} from './data.js?v=3';
-import {sfx,engine} from './audio.js?v=3';
+import {THREE,clamp,lerp,rnd,pick,angDiff,rng,Batch,sign,sky,lights,canvasTex,makeChar,makeVehicle,makeCat,animChar,mesh,basic,legPiece,Particles,foodMesh,disposeScene} from './core.js?v=4';
+import {HEROES,CAST,SIGNS,FULL,CREW} from './data.js?v=4';
+import {sfx,engine} from './audio.js?v=4';
 const V=THREE.Vector3;
 const TRACKS={
   gp:{W:8,laps:3,pts:[[0,0,-150],[70,0,-160],[125,0,-120],[118,0,-50],[60,0,-22],[55,0,30],[115,3,60],[130,9,115],[80,9,155],[10,4,140],[-30,0,95],[-22,0,40],[-70,0,10],[-130,0,30],[-160,0,-25],[-135,0,-90],[-70,0,-118]]},
@@ -73,7 +73,7 @@ export class Race{
       const lp=legPiece(.32);lp.position.set(.4,1.25,.2);T.g.b.add(lp);
     }else{
       this.bus=this.veh(makeVehicle('bus','#ffc21a'),24,0,{bus:1,max:31,name:CAST.whistle.name,hp:100});const w=makeChar({...CAST.whistle.look,boss:1},'x');w.position.set(0,3.3,-3.4);w.rotation.y=Math.PI;this.bus.g.b.add(w);this.bus.w=w;
-      const s=sign('SCIT COLLEGE BUS\nHONK IF DETAINED',2.6,.9,'#fff3dc','#7c1025');s.position.set(0,1.6,-4.3);s.rotation.y=Math.PI;this.bus.g.b.add(s);const l=legPiece(.6);l.position.set(0,4.2,1.8);this.bus.g.b.add(l);this.bus.lp=l;
+      const s=sign('SRI CHAOS BUS\nHONK IF DETAINED',2.6,.9,'#fff3dc','#7c1025');s.position.set(0,1.6,-4.3);s.rotation.y=Math.PI;this.bus.g.b.add(s);const l=legPiece(.6);l.position.set(0,4.2,1.8);this.bus.g.b.add(l);this.bus.lp=l;
       const kinds=['auto','car','car','auto','hatch','cow'];for(let n=0;n<17;n++){const k=kinds[n%6];this.traffic.push(this.veh(makeVehicle(k,pick(['#ffc21a','#7fa6e8','#f4efe6','#e8806a','#39d9b0'])),70+n*49,[-6.5,-1.5,4,7][n%4],{lane:[-6.5,-1.5,4,7][n%4],max:k==='cow'?0:9+n%5,k}));}
     }
     this.time=this.exp?165:0;
@@ -97,7 +97,7 @@ export class Race{
     const f2=Math.sin(v.h),g2=Math.cos(v.h);v.vx=fx*vf+fz*vl;v.vz=fz*vf-fx*vl;v.v=vf;v.x+=v.vx*dt;v.z+=v.vz*dt;v.boost=Math.max(0,v.boost-dt);v.ghost=Math.max(0,v.ghost-dt);v.shield=Math.max(0,v.shield-dt);
     this.local(v);const W=this.T.W-.9;
     if(Math.abs(v.off)>W){const s=Math.sign(v.off),d=this.D[v.i],rx=-d.z,rz=d.x,ov=Math.abs(v.off)-W;v.x-=rx*s*ov;v.z-=rz*s*ov;const vn=v.vx*rx+v.vz*rz;if(vn*s>0){v.vx-=rx*vn*1.35;v.vz-=rz*vn*1.35;if(Math.abs(vn)>7){v.vx*=.8;v.vz*=.8;if(v.me){sfx('crash');this.shake=.5;this.fx.burst({x:v.x,y:v.y+.6,z:v.z},['#ffb000','#fff'],10);this.hurt(Math.abs(vn)*.25);}}const th=this.head(v.i);v.h+=angDiff(th,v.h)*Math.min(1,dt*5);}v.off=s*W;}
-    const gy=this.gy;if(v.air){v.vy-=26*dt;v.y+=v.vy*dt;if(v.y<=gy){v.y=gy;v.air=0;if(v.me){this.shake=.25;}}}else v.y=gy;
+    const gy=this.gy;if(v.air){v.vy-=26*dt;v.y+=v.vy*dt+13*dt*dt;if(v.y<=gy){v.y=gy;v.air=0;if(v.me){this.shake=.25;}}}else v.y=gy;
     // visual
     const g=v.g;g.position.set(v.x,v.y,v.z);g.rotation.y=v.h+(v.spin>0?v.spin*11:0)+(dr?-v.steer*.3:0);const two=g.type==='scooter'||g.type==='bike';g.b.rotation.z=lerp(g.b.rotation.z,v.steer*clamp(vf/20,0,1)*(two?.42:-.09),Math.min(1,dt*9));g.b.rotation.x=v.air?-.15:-clamp((v.boost>0?.1:0),0,.2);g.wheels.forEach(w=>w.rotation.x+=vf*dt*2.8);g.front.forEach(w=>w.rotation.y=-v.steer*.4);
     if(v.boost>0||v.ghost>0)this.fx.add(v.x-f2*1.4,v.y+.5,v.z-g2*1.4,rnd(-1,1)-f2*4,rnd(2),rnd(-1,1)-g2*4,v.ghost>0?'#9fe3ff':pick(['#ffb000','#ff5a2e','#fff']),.26,.3,0);
