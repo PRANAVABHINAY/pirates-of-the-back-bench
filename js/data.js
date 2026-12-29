@@ -192,3 +192,22 @@ export const MISSIONS = [
 
 export const SIGNS = ['NO PARKING\nNO BARKING','POTHOLE\nHERITAGE SITE','IDLI STOCK\nEXCHANGE','PG FOR GENTS\n(AND 1 GHOST)','SRI CHAOS\nTIFFINS','XEROX & REGRET\nCENTRE','LAST BENCH\nBARBERS','FREE WI-FI\n(PASSWORD SOLD)','KAAPI: LEGAL\nJET FUEL','ONE WAY\n(YOUR WAY)','HORN PLEASE\nOK FINE','BUNK & CO.\nLAWYERS','GOA 560 KM\nFINALS 3 HRS','DOSA BIGGER\nTHAN CGPA'];
 export const FULL = ['FULL!','BURP!','NO MORE!','SO TASTY!','PARCEL!','THAT\'S IT!','OOF, GHEE!'];
+
+// ---------- opening page guide ----------
+export const STORIES = {
+  buffet:['9 p.m.','The Golden Leg Piece vanishes from a wedding buffet and the last bench gets blamed. Feed the Catering Commandos until they are full, then find the real Captain Xerox among his copies.'],
+  gp:['10:30 p.m.','Professor Torque is using something golden as a gear lever. Beat his kart over three laps while Warden Whistle drops curfew barricades on the road.'],
+  lab:['Midnight','The trail leads into the Computer Lab. Slip past the drones, hack three terminals, and prove to Madam Firewall that you are human.'],
+  war:['3 a.m.','Dean Decibel has 12% attendance and a lot of microphones. Shoot down his flying registers and jump over every shockwave.'],
+  express:['5:30 a.m.','Warden Whistle is running away to Goa in the college bus. Chase him through traffic and stop the bus before the sun comes up.'],
+  rocket:['5:58 a.m.','The thief takes off in a rocket. Strap Diwali rockets to a canteen bench, fly after them, and decide who gets the last bite.'],
+};
+export const RULES = [
+  ['Stay above 75%.','Your health is your attendance. It starts at 100%. Fall below 75% and you are detained.'],
+  ['Nobody gets hurt.','You feed people until they are FULL. That is how you win a fight.'],
+  ['Rockets are limited.','Collect more from crates, rings and full enemies. They hit hard, so save some for bosses.'],
+  ['Kaapi fixes attendance.','Grab the tumblers in shooting and flying missions. In races, crates repair you.'],
+  ['Your choices count.','Answers in the story give you rockets, a shield or a charged power.'],
+  ['Find the cat.','Bisi hides once in every mission. Find her all six times, or finish the story, to play as her.'],
+  ['Failing helps.','Each failed try gives you grace marks, so hits hurt a little less next time.'],
+];

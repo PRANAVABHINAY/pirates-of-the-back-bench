@@ -1,5 +1,5 @@
 import {THREE,clamp,rnd,pick,photos,makeChar,makeVehicle,makeCat,animChar,legPiece,Batch,sky,lights,sign,Particles,disposeScene,mesh} from './core.js';
-import {HEROES,CREW,CAST,MISSIONS} from './data.js';
+import {HEROES,CREW,CAST,MISSIONS,STORIES,RULES} from './data.js';
 import {Race} from './drive.js';import {Shooter} from './shoot.js';import {Fly} from './fly.js';
 import {initAudio,toggleMute,muted,setMusic,sfx,blip,duck,engine} from './audio.js';
 const $=i=>document.getElementById(i),KEY='backbench1',DEF=Object.fromEntries(Object.entries(HEROES).map(([k,h])=>[k,h.name]));
@@ -43,7 +43,7 @@ const ui={touch,
   flash(){const e=$('flash');e.className='';void e.offsetWidth;e.className='go';},
   aim(on,x,y){const e=$('cross');e.classList.toggle('on',on);if(x!==undefined){e.style.left=(x+1)*50+'%';e.style.top=(1-y)*50+'%';}},
   race(o){$('spd').hidden=false;$('spdn').textContent=Math.round(Math.abs(o.v)*3.1);this.gear(o);},shoot(o){this.gear(o);$('hp').classList.toggle('sh',!!o.shield);},
-  gear(o){const a=o.ammo===undefined?'':o.ammo;if(this._am!==a){this._am=a;$('ammo').hidden=o.ammo===undefined;$('ammon').textContent=a;}if(this._r!==o.rockets){this._r=o.rockets;$('rkn').textContent=o.rockets;}const p=Math.floor(o.pow);if(this._p!==p){this._p=p;$('pw').style.setProperty('--p',p+'%');$('pw').classList.toggle('full',p>=100);}},
+  gear(o){const a=o.ammo===undefined?'':o.ammo;if(this._am!==a){this._am=a;$('ammo').hidden=o.ammo===undefined;$('ammon').textContent=a;}if(this._r!==o.rockets){this._r=o.rockets;$('rkn').textContent=o.rockets;}const p=Math.floor(o.pow);if(this._p!==p){this._p=p;$('pw').style.setProperty('--p',p+'%');$('pw').classList.toggle('full',p>=100);$('tPw').classList.toggle('full',p>=100);}},
   prompt(t){$('prompt').hidden=!t;if(t)$('prompt').textContent=touch?'Tap HACK':t;$('tUse').hidden=!t;},
   hack(h){$('hack').hidden=!h;if(h){$('hackr').innerHTML=h.s.map((c,i)=>`<i class="${i<h.n?'ok':i===h.n?'cur':''}">${{U:'↑',D:'↓',L:'←',R:'→'}[c]}</i>`).join('');}},
   captcha(t){$('cap').hidden=!t;if(t)$('capt').textContent=t;},
@@ -89,7 +89,7 @@ function advance(){if($('choices').children.length)return;if(typing){clearInterv
   if(l.q){$('dp').hidden=true;$('dlg').dataset.w='q';$('dn').textContent='You decide';$('dt').textContent=l.q;$('dlg').style.setProperty('--c','#5fffd0');$('dh').hidden=true;$('choices').innerHTML=l.a.map((a,i)=>`<button data-i="${i}">${esc(a[0])}</button>`).join('');$('choices').firstChild.focus({preventScroll:true});for(const b of $('choices').children)b.onclick=()=>{const a=l.a[+b.dataset.i];sfx('pick');if(cur.id==='rocket'&&['split','greedy','cat'].includes(a[1])){save.ending=a[1];store();}else perk=a[1];$('choices').innerHTML='';$('dh').hidden=false;lines.splice(li+1,0,a[2]);advance();};return;}
   const [k,t]=l,C=who(k),p=pics[k==='H'?save.hero:k];$('dh').hidden=false;$('dp').hidden=!p;if(p)$('dp').src=p;$('dlg').dataset.w=k;$('dn').textContent=C.name;$('dlg').style.setProperty('--c',C.color);const T=t;let n=0;$('dt').textContent='';const pitch=k==='cat'?700:k==='narr'?0:140+(k.charCodeAt(0)*37%230);if(k==='cat')sfx('meow');if(/PHWEE/.test(t))sfx('whistle');typing={t:T,i:setInterval(()=>{n+=2;$('dt').textContent=T.slice(0,n);if(pitch&&n%6===0)blip(pitch);if(n>=T.length){clearInterval(typing.i);typing=null;}},24)};}
 const HELP={race:[['W A S D / arrows','Drive'],['Shift + steer','Drift, release for boost'],['Space','Throw food'],['E or R','Diwali rocket'],['Q','Power']],shoot:[['W A S D','Move'],['Mouse or arrow keys','Look'],['Click or F','Fire'],['R or right click','Diwali rocket'],['Space / Shift','Jump / dash'],['Q','Power'],['E','Hack']],fly:[['W A S D','Fly the bench'],['Mouse or arrow keys','Aim'],['Click or F','Fire'],['R or right click','Diwali rocket'],['Space','Barrel roll'],['Q','Power']]};
-const THELP={race:[['Left stick','Steer (gas is automatic)'],['Drift','Hold while steering'],['Food / Rocket','Shoot'],['Power','When the ring is full']],shoot:[['Left stick','Move'],['Drag the screen','Look'],['Food / Rocket','Shoot, aim helps you'],['Jump','Hop over rings and lasers'],['Power','When the ring is full']],fly:[['Left stick','Fly the bench'],['Drag the screen','Aim'],['Food / Rocket','Shoot'],['Jump','Barrel roll'],['Power','When the ring is full']]};
+const THELP={race:[['Left stick','Steer (gas is automatic)'],['Drift','Hold while steering'],['Food / Rocket','Shoot'],['Power','Tap when it glows']],shoot:[['Left stick','Move'],['Drag the screen','Look'],['Food / Rocket','Shoot, aim helps you'],['Jump','Hop over rings and lasers'],['Power','Tap when it glows']],fly:[['Left stick','Fly the bench'],['Drag the screen','Aim'],['Food / Rocket','Shoot'],['Jump','Barrel roll'],['Power','Tap when it glows']]};
 const helpHTML=k=>(touch?THELP:HELP)[k].map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('');
 function play(){show('ready');$('rt').textContent=cur.name;$('rg').textContent=cur.goal;$('rh').innerHTML=helpHTML(cur.kind);const h=HEROES[save.hero];$('rp').textContent=`${h.power}: ${h.pdesc}`;$('go').focus({preventScroll:true});}
 function begin(){initAudio();for(const k in K)K[k]=0;mouse=0;inp.lx=inp.ly=0;inp.jump=inp.dash=inp.rocket=inp.power=inp.use=0;inp.seq=null;show('hud');paused=false;const h=HEROES[save.hero];$('hudp').src=pics[save.hero];$('hudn').textContent=h.name;$('pwn').textContent=h.power;$('spd').hidden=true;$('ammo').hidden=true;ui._am=ui._r=ui._p=ui._a=ui._b=null;$('cross').hidden=cur.kind==='race';$('cross').style.left=$('cross').style.top='50%';$('map').hidden=cur.kind==='fly';$('tJump').textContent=cur.kind==='race'?'Drift':cur.kind==='fly'?'Roll':'Jump';ui.hp(1);ui.captcha(null);ui.hack(null);ui.prompt(null);$('bk').hidden=true;if(perk)mode.perk(perk);mode.start();setMusic(cur.bpm);duck(false);lock();}
@@ -100,8 +100,17 @@ function finish(win,why,stars){if(!mode||screen!=='hud'&&screen!=='pause')return
   setMusic(cur.bpm*.7);if(win)story(cur.outro,res);else res();}
 function retry(){const m=cur,p=perk;show('load');$('loadt').textContent=m.name;setTimeout(()=>{mode.dispose();build(m);size();perk=p;begin();},60);}
 function home(){if(mode){mode.dispose();mode=null;}cur=null;paused=false;engine(null);if(title)disposeScene(title.scene);makeTitle();show('title');setMusic(96);duck(true);titleUI();}
-function titleUI(){const n=MISSIONS.findIndex(m=>!save.stars[m.id]),any=Object.keys(save.stars).length;$('startb').textContent=n<0?'Play again':any?'Continue: '+MISSIONS[n].name:'Start the story';muteLbl();}
+function titleUI(){const n=MISSIONS.findIndex(m=>!save.stars[m.id]),any=Object.keys(save.stars).length;$('startb').textContent=n<0?'Play again':any?'Continue: '+MISSIONS[n].name:'Start the story';$('startb2').textContent=$('startb').textContent;guide();muteLbl();}
 const muteLbl=()=>{for(const b of document.querySelectorAll('.mute'))b.textContent=muted()?'Sound: off':'Sound: on';};
+// ---------- opening page guide ----------
+const KIND={shoot:['Shooting','Missions 1, 3 and 4'],race:['Racing','Missions 2 and 5'],fly:['Flying','Mission 6']};
+function guide(){
+  $('gs').innerHTML=MISSIONS.map(m=>`<li class="k-${m.id}"><em>${MISSIONS.indexOf(m)+1}</em><div><h3>${m.name}</h3><small>${STORIES[m.id][0]}</small><p>${STORIES[m.id][1]}</p></div></li>`).join('');
+  $('gr').innerHTML=RULES.map(r=>`<li><b>${r[0]}</b> ${r[1]}</li>`).join('');
+  $('gct').textContent=touch?'These are the touch controls. Tap II to pause.':'P or Esc pauses and M turns the sound off. On a phone you get touch buttons instead.';
+  $('gc').innerHTML=Object.entries(KIND).map(([k,t])=>`<section><h3>${t[0]}</h3><small>${t[1]}</small><dl class="keys">${helpHTML(k)}</dl></section>`).join('');
+  $('gp').innerHTML=Object.keys(HEROES).map(k=>{const h=HEROES[k],ok=unlocked(k);return`<section style="--c:${h.color}"><span class="pf"><img src="${pics[k]}" alt="" ${ok?'':'class="lock"'}></span><div><small>${ok?esc(h.name):'Secret pirate'}</small><h3>${h.power}</h3><p>${h.pdesc}</p><p><b>${h.weapon}:</b> ${h.wdesc}</p></div></section>`;}).join('');
+}
 // ---------- crew + map screens ----------
 let sel=save.hero;
 function crew(){show('crew');const ks=Object.keys(HEROES);$('cl').innerHTML=ks.map(k=>{const ok=unlocked(k);return`<button data-k="${k}" aria-pressed="${k===sel}" style="--c:${HEROES[k].color}" ${ok?'':'disabled'}><img src="${pics[k]}" alt="" ${ok?'':'class="lock"'}><span>${ok?esc(HEROES[k].name):'Find 6 paw prints'}</span></button>`;}).join('');for(const b of $('cl').children)b.onclick=()=>{sel=b.dataset.k;save.hero=sel;store();sfx('ok');crew();};
@@ -118,7 +127,7 @@ $('esave').onclick=()=>{const n=$('en').value.trim().slice(0,22);HEROES[sel].nam
 $('erase').onclick=()=>{delete photos[sel];delete save.photos[sel];store();pics[sel]=shoot(HEROES[sel].look,sel);size();ed.im=null;draw();if(title){disposeScene(title.scene);makeTitle();}};
 // ---------- buttons ----------
 const on=(i,f)=>$(i).onclick=()=>{initAudio();sfx('ok');f();};
-on('startb',()=>{setMusic(96);const n=MISSIONS.findIndex(m=>!save.stars[m.id]);open(MISSIONS[n<0?0:n]);});on('missb',missions);on('crewb',crew);on('cback',()=>show('title'));on('mback',()=>show('title'));on('cgo',missions);on('edit',editor);on('ecancel',crew);on('go',begin);on('resume',resume);on('restart',retry);on('quit',home);on('retry',retry);on('rmap',()=>{home();missions();});
+for(const b of['startb','startb2'])on(b,()=>{setMusic(96);const n=MISSIONS.findIndex(m=>!save.stars[m.id]);open(MISSIONS[n<0?0:n]);});const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';on('howb',()=>$('guide').scrollIntoView({behavior:calm()}));on('topb',()=>$('title').scrollTo({top:0,behavior:calm()}));on('missb',missions);on('crewb',crew);on('cback',()=>{titleUI();show('title');});on('mback',()=>show('title'));on('cgo',missions);on('edit',editor);on('ecancel',crew);on('go',begin);on('resume',resume);on('restart',retry);on('quit',home);on('retry',retry);on('rmap',()=>{home();missions();});
 on('next',()=>{const n=MISSIONS[MISSIONS.indexOf(cur)+1];n?open(n):home();});on('skip',()=>{if(typing){clearInterval(typing.i);typing=null;}$('choices').innerHTML='';const f=after;after=null;f&&f();});$('story').addEventListener('click',e=>{if(!e.target.closest('button'))advance();});
 for(const b of document.querySelectorAll('.mute'))b.onclick=()=>{initAudio();toggleMute();muteLbl();};$('sens').value=save.sens;$('sens').oninput=e=>{save.sens=+e.target.value;store();};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
